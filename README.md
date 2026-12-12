@@ -1,74 +1,67 @@
 # Event Ticket Booking System
 
-A full-stack Event Ticket Booking System built using **Python, FastAPI, SQLAlchemy, SQLite, and React**. The application allows users to explore events, book tickets, manage their bookings, and cancel bookings. Administrators can manage events and available seats.
+A full-stack Event Ticket Booking System developed using **Python, FastAPI, SQLAlchemy, SQLite, and React** as part of the Incubyte assessment.
+
+Users can register, explore upcoming events, search and filter events, book tickets, view their bookings, and cancel eligible bookings. Administrators can manage events and available seats.
 
 ## Features
 
 ### Authentication and Authorization
-- User registration and login
-- Password hashing
-- JWT-based authentication
-- Role-based access control (Admin and Normal User)
-- Protected API endpoints
+- User registration and login.
+- Password hashing.
+- JWT-based authentication.
+- Role-based access control for Admin and Normal Users.
+- Protected API endpoints.
 
 ### Event Management
-- Create, view, update, and delete events
-- View upcoming events
-- Search events by name
-- Filter events by venue, category, date, and ticket price
-- Add additional seats to existing events
-- Prevent duplicate event codes
+- Create, view, update, and delete events.
+- View upcoming events.
+- Search events by name.
+- Filter events by venue, category, date range, and ticket price.
+- Add additional seats to existing events.
+- Prevent duplicate event codes.
+- Restrict event management operations to administrators.
 
 ### Ticket Booking
-- Book tickets for available events
-- Validate ticket quantity
-- Prevent bookings when seats are insufficient
-- Prevent booking past events
-- Calculate total booking price
-- Store booking time and booking status
-- View personal bookings
-- Cancel bookings before the event starts
-- Restore available seats after cancellation
-- Prevent duplicate cancellations
-- Restrict users from accessing other users' bookings
+- Book tickets for available events.
+- Validate ticket quantity and seat availability.
+- Prevent bookings for past events.
+- Calculate and store total booking price.
+- Store booking date and status.
+- View personal bookings.
+- Cancel eligible bookings before the event starts.
+- Restore available seats after cancellation.
+- Prevent duplicate cancellations.
+- Restrict users from accessing other users' bookings.
 
 ### Frontend
-- User registration and login
-- Explore upcoming events
-- Event search and filtering
-- Ticket booking interface
-- My Bookings page
-- Booking cancellation
-- Admin event management
+- User registration and login.
+- Explore upcoming events.
+- Search and advanced filtering.
+- Ticket booking interface.
+- My Bookings page.
+- Booking cancellation.
+- Admin dashboard for event management.
 
-## Tech Stack
+## Technology Stack
 
-**Backend**
-- Python 3.10
-- FastAPI
-- SQLAlchemy
-- SQLite
-- Pydantic
-- JWT Authentication
-- Passlib
-
-**Frontend**
-- React
-- Vite
-- Tailwind CSS
-- JavaScript
-
-**Testing and Tools**
-- Pytest
-- Git and GitHub
-- VS Code
-- Swagger UI
+| Area | Technologies |
+|---|---|
+| Backend | Python 3.10, FastAPI |
+| ORM | SQLAlchemy |
+| Database | SQLite |
+| Validation | Pydantic |
+| Authentication | JWT, Passlib |
+| Frontend | React, JavaScript |
+| Build Tool | Vite |
+| Styling | Tailwind CSS |
+| Testing | Pytest, HTTPX |
+| Development Tools | VS Code, Git, GitHub |
 
 ## Project Structure
 
 ```text
 event-ticket-booking/
-│
 ├── app/
 │   ├── auth.py
 │   ├── bookings.py
@@ -78,28 +71,29 @@ event-ticket-booking/
 │   ├── events.py
 │   ├── main.py
 │   ├── models.py
+│   ├── reset_password.py
 │   ├── schemas.py
 │   └── security.py
-│
 ├── frontend/
-│   ├── src/
 │   ├── public/
+│   ├── src/
 │   ├── package.json
-│   └── ...
-│
+│   ├── package-lock.json
+│   └── vite.config.js
 ├── tests/
-│   ├── conftest.py
-│   ├── test_auth.py
-│   ├── test_bookings.py
-│   ├── test_events.py
-│   └── test_main.py
-│
+├── prompts/
+├── screenshots/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
 ## Installation and Setup
+
+### Prerequisites
+- Python 3.10 or later.
+- Node.js and npm.
+- Git.
 
 ### 1. Clone the Repository
 
@@ -108,13 +102,13 @@ git clone <your-repository-url>
 cd event-ticket-booking
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create a Python Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate on Windows PowerShell:
+Activate it on Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
@@ -123,26 +117,24 @@ Activate on Windows PowerShell:
 ### 3. Install Backend Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 4. Run the Backend
+### 4. Start the Backend
+
+From the project root:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Backend URL:
+Backend: http://127.0.0.1:8000
 
-`http://127.0.0.1:8000`
+Swagger API documentation: http://127.0.0.1:8000/docs
 
-Swagger API Documentation:
+### 5. Start the Frontend
 
-`http://127.0.0.1:8000/docs`
-
-### 5. Run the Frontend
-
-Open another terminal:
+Open a separate terminal:
 
 ```bash
 cd frontend
@@ -152,21 +144,22 @@ npm run dev
 
 Open the frontend URL displayed in the terminal, usually:
 
-`http://localhost:5173`
+http://localhost:5173
 
 ## Admin Setup
 
 1. Register a normal user account.
-2. From the project root, run:
+2. Activate the Python virtual environment.
+3. From the project root, run:
 
 ```bash
 python -m app.create_admin
 ```
 
-3. Follow the terminal instructions to promote the registered account to Admin.
-4. Log in using the Admin account.
+4. Follow the terminal instructions to promote the registered account to Admin.
+5. Log in using the Admin account.
 
-Admin-only operations include event creation, event updates, event deletion, and adding seats.
+Admin-only operations include event creation, updating, deletion, and adding available seats.
 
 ## API Endpoints
 
@@ -175,7 +168,7 @@ Admin-only operations include event creation, event updates, event deletion, and
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/auth/register` | Register a user |
-| POST | `/api/auth/login` | Login and obtain JWT token |
+| POST | `/api/auth/login` | Login and obtain JWT |
 
 ### Events
 
@@ -188,43 +181,92 @@ Admin-only operations include event creation, event updates, event deletion, and
 | PUT | `/api/events/{event_id}` | Update an event (Admin) |
 | DELETE | `/api/events/{event_id}` | Delete an event (Admin) |
 | POST | `/api/events/{event_id}/add-seats` | Add seats (Admin) |
+| POST | `/api/events/{event_id}/book` | Book event tickets |
 
 ### Bookings
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/events/{event_id}/book` | Book event tickets |
-| GET | `/api/bookings/me` | View personal bookings |
+| POST | `/api/bookings/` | Create a booking |
+| GET | `/api/bookings/` | Retrieve bookings |
+| GET | `/api/bookings/me` | Retrieve personal bookings |
+| DELETE | `/api/bookings/{booking_id}` | Cancel a booking |
 | POST | `/api/bookings/{booking_id}/cancel` | Cancel a booking |
 
 Protected endpoints require a valid JWT Bearer token.
 
 ## Running Tests
 
-Run the complete test suite:
+Activate the virtual environment and run:
 
 ```bash
 python -m pytest -v
 ```
 
-## Test Results
+### Test Results
 
 Latest verified automated test result:
 
-- **32 tests passed**
-- 2 warnings
+**32 tests passed.**
+
+The test suite covers authentication, event management, booking operations, and validation scenarios.
+
+## Frontend Production Build
+
+From the frontend directory:
+
+```bash
+npm run build
+```
+
+The production build is generated in `frontend/dist/`.
 
 ## Database
 
 The application uses SQLite with SQLAlchemy ORM.
 
-The database file is created automatically when the application initializes.
+The database is initialized by the application. The database file is created automatically when the application initializes, according to the configured database path.
+
+## Screenshots
+
+The following screenshots demonstrate the application's main workflows.
+
+### Login
+![Login](screenshots/login.png)
+
+### Explore Events
+![Explore Events](screenshots/explore-events.png)
+
+### Search and Filters
+![Search and Filters](screenshots/search-filter.png)
+
+### Ticket Booking
+![Booking](screenshots/booking.png)
+
+### My Bookings
+![My Bookings](screenshots/my-booking.png)
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+### Event Management
+![Event Management](screenshots/event-management.png)
 
 ## My AI Usage
 
-ChatGPT was used as an AI assistant during development to understand requirements, troubleshoot errors, review implementation approaches, and improve code quality.
+ChatGPT was used as an AI assistant throughout the development process.
 
-All suggested changes were reviewed, implemented, and tested as part of the development process.
+AI assistance included:
+- Understanding and breaking down assessment requirements.
+- Learning FastAPI, SQLAlchemy, React, and JWT authentication concepts.
+- Troubleshooting backend and frontend errors.
+- Reviewing implementation approaches.
+- Understanding automated testing and debugging failures.
+- Improving project documentation.
+
+AI-assisted suggestions were reviewed, implemented, and tested during development.
+
+The `prompts/prompts.json` file contains a collection of development prompts. It is not a substitute for the complete, unedited AI conversation history required by the assessment. The original conversation exports must also be included in the final submission.
 
 ## License
 

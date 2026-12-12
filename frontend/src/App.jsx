@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Login from './Login'
 import MyBookings from './MyBookings'
+import AdminDashboard from './AdminDashboard'
 
 const API = 'http://127.0.0.1:8000'
 
@@ -38,18 +39,42 @@ function formatDate(date) {
   })
 }
 
+function isEventStarted(event) {
+  return new Date(event.date).getTime() <= Date.now()
+}
+
 function App() {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showLogin, setShowLogin] = useState(false)
   const [showBookings, setShowBookings] = useState(false)
+
   const [isLoggedIn, setIsLoggedIn] = useState(
     Boolean(localStorage.getItem('token'))
   )
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('user')) || null
+    } catch {
+      return null
+    }
+  })
+
+  const [showAdminDashboard, setShowAdminDashboard] = useState(false)
+  const isAdmin = currentUser?.role === 'admin'
+
   const [message, setMessage] = useState('')
+
+  // Search and advanced filters
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [quantity, setQuantity] = useState(1)
   const [bookingLoading, setBookingLoading] = useState(false)
@@ -77,22 +102,23 @@ function App() {
   }, [])
 
   useEffect(() => {
-  function handleExploreEvents() {
-    setShowBookings(false)
+    function handleExploreEvents() {
+      setShowBookings(false)
+      setShowAdminDashboard(false)
 
-    setTimeout(() => {
-      document.getElementById('events')?.scrollIntoView({
-        behavior: 'smooth',
-      })
-    }, 150)
-  }
+      setTimeout(() => {
+        document.getElementById('events')?.scrollIntoView({
+          behavior: 'smooth',
+        })
+      }, 150)
+    }
 
-  window.addEventListener('explore-events', handleExploreEvents)
+    window.addEventListener('explore-events', handleExploreEvents)
 
-  return () => {
-    window.removeEventListener('explore-events', handleExploreEvents)
-  }
-}, [])
+    return () => {
+      window.removeEventListener('explore-events', handleExploreEvents)
+    }
+  }, [])
 
   const categories = useMemo(() => {
     return [
@@ -101,36 +127,101 @@ function App() {
     ]
   }, [events])
 
-  const filteredEvents = events.filter((event) => {
-    const searchText = search.toLowerCase()
+  // Search + Advanced Filters
+  const filteredEvents = useMemo(() => {
+    return events.filter((event) => {
+      const searchText = search.trim().toLowerCase()
 
-    const matchesSearch =
-      event.name.toLowerCase().includes(searchText) ||
-      event.venue.toLowerCase().includes(searchText) ||
-      event.category.toLowerCase().includes(searchText)
+      const eventName = (event.name || '').toLowerCase()
+      const eventVenue = (event.venue || '').toLowerCase()
+      const eventCategory = (event.category || '').toLowerCase()
 
-    const matchesCategory =
-      activeCategory === 'All' ||
-      event.category === activeCategory
+      const matchesSearch =
+        !searchText ||
+        eventName.includes(searchText) ||
+        eventVenue.includes(searchText) ||
+        eventCategory.includes(searchText)
 
-    return matchesSearch && matchesCategory
-  })
+      const matchesCategory =
+        activeCategory === 'All' ||
+        event.category === activeCategory
 
-  function handleLoginSuccess() {
+      const eventDate = String(event.date).slice(0, 10)
+
+      const matchesStartDate =
+        !startDate || eventDate >= startDate
+
+      const matchesEndDate =
+        !endDate || eventDate <= endDate
+
+      const price = Number(event.ticket_price)
+
+      const matchesMinPrice =
+        minPrice === '' || price >= Number(minPrice)
+
+      const matchesMaxPrice =
+        maxPrice === '' || price <= Number(maxPrice)
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesStartDate &&
+        matchesEndDate &&
+        matchesMinPrice &&
+        matchesMaxPrice
+      )
+    })
+  }, [
+    events,
+    search,
+    activeCategory,
+    startDate,
+    endDate,
+    minPrice,
+    maxPrice,
+  ])
+
+  function clearFilters() {
+    setSearch('')
+    setActiveCategory('All')
+    setStartDate('')
+    setEndDate('')
+    setMinPrice('')
+    setMaxPrice('')
+  }
+
+  function handleLoginSuccess(user) {
     setIsLoggedIn(true)
+    setCurrentUser(user)
     setShowLogin(false)
     setShowBookings(false)
+    setShowAdminDashboard(false)
     setMessage('Welcome back! You are successfully logged in.')
   }
 
   function handleLogout() {
     localStorage.removeItem('token')
+    localStorage.removeItem('user')
+
     setIsLoggedIn(false)
+    setCurrentUser(null)
     setShowBookings(false)
+    setShowAdminDashboard(false)
+
     setMessage('You have been logged out.')
   }
 
   function openBooking(event) {
+    if (isEventStarted(event)) {
+      setMessage('Booking is closed because this event has already started.')
+      return
+    }
+
+    if (event.seats_available <= 0) {
+      setMessage('Sorry, this event is sold out.')
+      return
+    }
+
     if (!localStorage.getItem('token')) {
       setShowLogin(true)
       setMessage('Please login before booking your tickets.')
@@ -206,6 +297,7 @@ function App() {
           <button
             onClick={() => {
               setShowBookings(false)
+              setShowAdminDashboard(false)
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             className="shrink-0 text-2xl font-black tracking-tight sm:text-3xl"
@@ -216,8 +308,16 @@ function App() {
           <div className="flex items-center gap-3 whitespace-nowrap text-[11px] font-medium text-stone-500 sm:gap-4 sm:text-xs lg:gap-9 lg:text-sm">
 
             <button
-              onClick={() => setShowBookings(false)}
-              className={!showBookings ? 'text-[#302b35]' : 'transition hover:text-[#9479c5]'}
+              onClick={() => {
+                setShowBookings(false)
+                setShowAdminDashboard(false)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className={
+                !showBookings && !showAdminDashboard
+                  ? 'text-[#302b35]'
+                  : 'transition hover:text-[#9479c5]'
+              }
             >
               Home
             </button>
@@ -225,6 +325,8 @@ function App() {
             <button
               onClick={() => {
                 setShowBookings(false)
+                setShowAdminDashboard(false)
+
                 setTimeout(() => {
                   document.getElementById('events')?.scrollIntoView({
                     behavior: 'smooth',
@@ -240,17 +342,41 @@ function App() {
               <button
                 onClick={() => {
                   setShowBookings(true)
+                  setShowAdminDashboard(false)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
-                className={showBookings ? 'font-bold text-[#9279c4]' : 'transition hover:text-[#9479c5]'}
+                className={
+                  showBookings
+                    ? 'font-bold text-[#9279c4]'
+                    : 'transition hover:text-[#9479c5]'
+                }
               >
                 My Bookings
+              </button>
+            )}
+
+            {isLoggedIn && isAdmin && (
+              <button
+                onClick={() => {
+                  setShowBookings(false)
+                  setShowAdminDashboard(true)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
+                className={
+                  showAdminDashboard
+                    ? 'font-bold text-[#9279c4]'
+                    : 'transition hover:text-[#9479c5]'
+                }
+              >
+                Admin Dashboard
               </button>
             )}
 
             <button
               onClick={() => {
                 setShowBookings(false)
+                setShowAdminDashboard(false)
+
                 setTimeout(() => {
                   document.getElementById('about')?.scrollIntoView({
                     behavior: 'smooth',
@@ -296,8 +422,14 @@ function App() {
         </div>
       )}
 
-      {/* MY BOOKINGS */}
-      {showBookings && isLoggedIn ? (
+      {/* PAGE CONTENT */}
+      {showAdminDashboard && isLoggedIn && isAdmin ? (
+        <AdminDashboard
+          events={events}
+          onRefresh={fetchEvents}
+          onMessage={setMessage}
+        />
+      ) : showBookings && isLoggedIn ? (
         <MyBookings />
       ) : (
         <>
@@ -457,6 +589,105 @@ function App() {
                   ))}
                 </div>
 
+                {/* ADVANCED FILTERS */}
+                <div className="mt-7 rounded-[1.8rem] border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#a18acb]">
+                        REFINE YOUR SEARCH
+                      </p>
+                      <h3 className="mt-2 font-serif text-2xl italic">
+                        Advanced filters
+                      </h3>
+                    </div>
+
+                    <button
+                      onClick={clearFilters}
+                      className="rounded-full border border-stone-200 px-5 py-2.5 text-xs font-semibold text-stone-500 transition hover:border-[#b9a4df] hover:bg-[#f5f0fa] hover:text-[#9279c4]"
+                    >
+                      Clear all filters ↺
+                    </button>
+                  </div>
+
+                  <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+                    {/* START DATE */}
+                    <div>
+                      <label className="mb-2 block text-xs font-semibold text-stone-500">
+                        FROM DATE
+                      </label>
+                      <input
+                        type="date"
+                        value={startDate}
+                        max={endDate || undefined}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="w-full rounded-xl border border-stone-200 bg-[#faf8f5] px-4 py-3 text-sm text-stone-600 outline-none transition focus:border-[#b9a4df]"
+                      />
+                    </div>
+
+                    {/* END DATE */}
+                    <div>
+                      <label className="mb-2 block text-xs font-semibold text-stone-500">
+                        TO DATE
+                      </label>
+                      <input
+                        type="date"
+                        value={endDate}
+                        min={startDate || undefined}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        className="w-full rounded-xl border border-stone-200 bg-[#faf8f5] px-4 py-3 text-sm text-stone-600 outline-none transition focus:border-[#b9a4df]"
+                      />
+                    </div>
+
+                    {/* MINIMUM PRICE */}
+                    <div>
+                      <label className="mb-2 block text-xs font-semibold text-stone-500">
+                        MINIMUM PRICE (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="e.g. 100"
+                        value={minPrice}
+                        onChange={(e) => setMinPrice(e.target.value)}
+                        className="w-full rounded-xl border border-stone-200 bg-[#faf8f5] px-4 py-3 text-sm text-stone-600 outline-none transition focus:border-[#b9a4df]"
+                      />
+                    </div>
+
+                    {/* MAXIMUM PRICE */}
+                    <div>
+                      <label className="mb-2 block text-xs font-semibold text-stone-500">
+                        MAXIMUM PRICE (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="e.g. 2000"
+                        value={maxPrice}
+                        onChange={(e) => setMaxPrice(e.target.value)}
+                        className="w-full rounded-xl border border-stone-200 bg-[#faf8f5] px-4 py-3 text-sm text-stone-600 outline-none transition focus:border-[#b9a4df]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* RESULTS COUNT */}
+                {!loading && !error && (
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-stone-500">
+                      Showing <span className="font-bold text-[#302b35]">{filteredEvents.length}</span> of{' '}
+                      <span className="font-bold text-[#302b35]">{events.length}</span> events
+                    </p>
+
+                    {(search || activeCategory !== 'All' || startDate || endDate || minPrice || maxPrice) && (
+                      <span className="rounded-full bg-[#eee8f6] px-4 py-2 text-xs font-semibold text-[#705b91]">
+                        Filters applied
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 {loading && (
                   <div className="py-20 text-center text-stone-500">
                     Finding beautiful experiences for you...
@@ -482,67 +713,83 @@ function App() {
                       Nothing here just yet.
                     </h3>
                     <p className="mt-3 text-sm text-stone-400">
-                      Try another search or explore a different category.
+                      Try another search or adjust your filters.
                     </p>
+
+                    <button
+                      onClick={clearFilters}
+                      className="mt-6 rounded-full bg-[#302b35] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#51465e]"
+                    >
+                      Clear all filters
+                    </button>
                   </div>
                 )}
 
                 {/* EVENT CARDS */}
                 <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredEvents.map((event, index) => (
-                    <article
-                      key={event.id}
-                      className="group overflow-hidden rounded-[1.8rem] border border-stone-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-stone-300/40"
-                    >
-                      <div className="relative h-60 overflow-hidden">
-                        <img
-                          src={getEventImage(event, index)}
-                          alt={event.name}
-                          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                        />
+                  {filteredEvents.map((event, index) => {
+                    const eventStarted = isEventStarted(event)
+                    const soldOut = event.seats_available <= 0
 
-                        <div className="absolute left-5 top-5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-[#67577d] backdrop-blur">
-                          {event.category}
-                        </div>
+                    return (
+                      <article
+                        key={event.id}
+                        className="group overflow-hidden rounded-[1.8rem] border border-stone-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-stone-300/40"
+                      >
+                        <div className="relative h-60 overflow-hidden">
+                          <img
+                            src={getEventImage(event, index)}
+                            alt={event.name}
+                            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                          />
 
-                        <div className="absolute bottom-4 right-4 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#302b35] shadow-lg">
-                          {formatDate(event.date)}
-                        </div>
-                      </div>
-
-                      <div className="p-6 sm:p-7">
-                        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#a18acb]">
-                          AN EXPERIENCE TO REMEMBER
-                        </p>
-
-                        <h3 className="mt-3 font-serif text-2xl leading-snug">
-                          {event.name}
-                        </h3>
-
-                        <div className="mt-5 flex items-center justify-between text-sm text-stone-500">
-                          <span>⌖ {event.venue}</span>
-                          <span>{event.seats_available} seats left</span>
-                        </div>
-
-                        <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-5">
-                          <div>
-                            <p className="text-xs text-stone-400">Starting from</p>
-                            <p className="mt-1 text-2xl font-semibold">
-                              ₹{event.ticket_price}
-                            </p>
+                          <div className="absolute left-5 top-5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-[#67577d] backdrop-blur">
+                            {event.category}
                           </div>
 
-                          <button
-                            onClick={() => openBooking(event)}
-                            disabled={event.seats_available <= 0}
-                            className="rounded-full bg-[#eae3f2] px-6 py-3 text-sm font-semibold text-[#705b91] transition hover:bg-[#a994d6] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {event.seats_available <= 0 ? 'Sold out' : 'Book now ↗'}
-                          </button>
+                          <div className="absolute bottom-4 right-4 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#302b35] shadow-lg">
+                            {formatDate(event.date)}
+                          </div>
                         </div>
-                      </div>
-                    </article>
-                  ))}
+
+                        <div className="p-6 sm:p-7">
+                          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#a18acb]">
+                            AN EXPERIENCE TO REMEMBER
+                          </p>
+
+                          <h3 className="mt-3 font-serif text-2xl leading-snug">
+                            {event.name}
+                          </h3>
+
+                          <div className="mt-5 flex items-center justify-between text-sm text-stone-500">
+                            <span>⌖ {event.venue}</span>
+                            <span>{event.seats_available} seats left</span>
+                          </div>
+
+                          <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-5">
+                            <div>
+                              <p className="text-xs text-stone-400">Starting from</p>
+                              <p className="mt-1 text-2xl font-semibold">
+                                ₹{event.ticket_price}
+                              </p>
+                            </div>
+
+                            <button
+                              onClick={() => openBooking(event)}
+                              disabled={soldOut || eventStarted}
+                              className="rounded-full bg-[#eae3f2] px-6 py-3 text-sm font-semibold text-[#705b91] transition hover:bg-[#a994d6] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {eventStarted
+                                ? 'Event started'
+                                : soldOut
+                                  ? 'Sold out'
+                                  : 'Book now ↗'}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    )
+                  })}
                 </div>
               </div>
             </section>

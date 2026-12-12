@@ -17,8 +17,8 @@ function Login({ onLoginSuccess }) {
     const endpoint = isLogin ? 'login' : 'register'
 
     const body = isLogin
-      ? { email, password }
-      : { name, email, password }
+      ? { email: email.trim().toLowerCase(), password }
+      : { name: name.trim(), email: email.trim().toLowerCase(), password }
 
     try {
       const response = await fetch(
@@ -43,9 +43,16 @@ function Login({ onLoginSuccess }) {
       }
 
       if (isLogin) {
+        if (!data.access_token || !data.user) {
+          throw new Error('Invalid login response from server.')
+        }
+
         localStorage.setItem('token', data.access_token)
+        localStorage.setItem('user', JSON.stringify(data.user))
+
         setMessage('Login successful!')
-        onLoginSuccess()
+
+        onLoginSuccess?.(data.user)
       } else {
         setMessage('Account created successfully! Please login.')
         setIsLogin(true)

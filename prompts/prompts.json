@@ -1,0 +1,411 @@
+{
+  "document_title": "Evently - Event Ticket Booking Assessment",
+  "document_type": "prompt_collection",
+  "version": "1.0",
+  "language": "English",
+  "prompt_count": 67,
+  "prompts": [
+    {
+      "id": 1,
+      "phase": "Project Planning",
+      "title": "Analyze the Assessment Requirements",
+      "prompt": "Act as a senior software engineer and technical mentor. Analyze the supplied Incubyte Event Ticket Booking assessment document in detail. Extract every mandatory functional requirement, non-functional requirement, API requirement, frontend requirement, testing expectation, and submission deliverable. Organize them into a traceable checklist. Clearly separate mandatory scope from optional enhancements, and do not introduce features that are not required by the assessment."
+    },
+    {
+      "id": 2,
+      "phase": "Project Planning",
+      "title": "Define the Application Architecture",
+      "prompt": "Based strictly on the assessment requirements, propose a clean architecture for an Event Ticket Booking application using FastAPI, SQLAlchemy, SQLite, and React. Explain the responsibilities of the backend, frontend, database, authentication layer, and API boundaries. Keep the design appropriate for an assessment project and avoid unnecessary infrastructure or overengineering."
+    },
+    {
+      "id": 3,
+      "phase": "Project Setup",
+      "title": "Create the Backend Project Structure",
+      "prompt": "Guide me through creating a maintainable FastAPI backend project structure for the Event Ticket Booking application. Include the purpose of each required file and folder, recommended naming conventions, and the exact terminal commands for a Windows PowerShell environment. Assume I am a beginner and explain each step before asking me to proceed."
+    },
+    {
+      "id": 4,
+      "phase": "Project Setup",
+      "title": "Configure the Python Environment and Dependencies",
+      "prompt": "Help me configure a Python virtual environment for the FastAPI project on Windows. Identify the required dependencies for the assessment, explain why each is needed, provide installation commands, and show how to record them in requirements.txt. Avoid adding packages that are not justified by the implementation."
+    },
+    {
+      "id": 5,
+      "phase": "Database Design",
+      "title": "Design the Database Models",
+      "prompt": "Design the SQLAlchemy database models required for users, events, and bookings. Include primary keys, foreign keys, uniqueness constraints, data types, relationships, and appropriate defaults. Ensure the schema supports user roles, unique event codes, available seats, ticket quantities, booking-time price snapshots, booking timestamps, and booking statuses."
+    },
+    {
+      "id": 6,
+      "phase": "Backend Development",
+      "title": "Configure the FastAPI Application",
+      "prompt": "Implement the foundational FastAPI application for the Event Ticket Booking project. Configure database initialization, router registration, CORS for the React development server, and a simple health-check endpoint. Follow a modular structure and explain how to start and verify the backend locally."
+    },
+    {
+      "id": 7,
+      "phase": "Backend Development",
+      "title": "Implement User Registration",
+      "prompt": "Implement the user registration endpoint using FastAPI and SQLAlchemy. Validate the required user fields, enforce unique email addresses, hash passwords securely, assign the appropriate default role, and return a response that never exposes the password or password hash. Include clear success and validation error responses."
+    },
+    {
+      "id": 8,
+      "phase": "Backend Development",
+      "title": "Implement Secure User Login",
+      "prompt": "Implement the login endpoint for the Event Ticket Booking API. Verify user credentials using secure password-hash verification and issue a signed JWT access token with an appropriate expiration. Return the token in a consistent response format and explain how the frontend should use it for authenticated API requests."
+    },
+    {
+      "id": 9,
+      "phase": "Backend Development",
+      "title": "Implement Authentication and Role-Based Authorization",
+      "prompt": "Create reusable FastAPI dependencies for retrieving the currently authenticated user from a JWT bearer token and enforcing administrator-only access. Handle missing, invalid, and expired tokens safely. Ensure ordinary users cannot access administrator-only event management operations."
+    },
+    {
+      "id": 10,
+      "phase": "Backend Development",
+      "title": "Implement Event Creation and Validation",
+      "prompt": "Implement the administrator-only endpoint for creating events. Validate all required event fields, reject duplicate event codes, validate dates and non-negative prices and seat counts, and return a structured event response. Ensure failed requests do not create partial or invalid database records."
+    },
+    {
+      "id": 11,
+      "phase": "Backend Development",
+      "title": "Implement Event Listing and Search",
+      "prompt": "Implement public endpoints for listing upcoming events and searching or filtering events by name, venue, category, date range, minimum price, and maximum price. Validate filter inputs, combine multiple filters correctly, exclude past events from the upcoming-events listing, and return predictable response schemas."
+    },
+    {
+      "id": 12,
+      "phase": "Backend Development",
+      "title": "Implement Event Administration",
+      "prompt": "Implement administrator-only operations to update and delete events and to add seats to an existing event. Enforce unique event codes during updates, validate all incoming values, handle missing event IDs, and prevent unauthorized users from performing administrative actions."
+    },
+    {
+      "id": 13,
+      "phase": "Backend Development",
+      "title": "Implement Event Booking",
+      "prompt": "Implement the booking endpoint for an authenticated user. Accept an event ID and ticket quantity, require the quantity to be an integer of at least one and no greater than available seats, reject bookings for past events, calculate and store the total price at booking time, create a confirmed booking, and decrease available seats. Ensure invalid requests do not mutate booking or event data."
+    },
+    {
+      "id": 14,
+      "phase": "Backend Development",
+      "title": "Implement Booking History",
+      "prompt": "Implement an authenticated endpoint that returns only the current user's bookings. Include the booking ID, event reference and useful event details, ticket quantity, total price captured at booking time, booking timestamp, and booking status. Ensure users cannot retrieve another user's booking records."
+    },
+    {
+      "id": 15,
+      "phase": "Backend Development",
+      "title": "Implement Booking Cancellation",
+      "prompt": "Implement booking cancellation according to the assessment rules. Only the booking owner may cancel, cancellation must be rejected after the event starts, and an already-cancelled booking must not be cancelled again. On successful cancellation, update the booking status and restore the correct number of event seats exactly once."
+    },
+    {
+      "id": 16,
+      "phase": "Backend Testing",
+      "title": "Create Backend Tests with Pytest",
+      "prompt": "Create a meaningful pytest test suite for authentication, authorization, event management, search and filtering, booking creation, booking validation, booking history, and cancellation. Cover successful cases, invalid inputs, boundary conditions, and access-control failures. Use isolated test data and ensure tests do not depend on the production database."
+    },
+    {
+      "id": 17,
+      "phase": "Backend Testing",
+      "title": "Review Edge Cases and Data Integrity",
+      "prompt": "Review the backend implementation against the assessment requirements and identify edge cases involving duplicate event codes, invalid ticket quantities, insufficient seats, past events, unauthorized access, cancellation ownership, repeated cancellation, and seat restoration. Recommend focused fixes and tests without expanding the product scope."
+    },
+    {
+      "id": 18,
+      "phase": "Frontend Development",
+      "title": "Create the React Application Structure",
+      "prompt": "Set up the React frontend for the Event Ticket Booking application using Vite. Propose a maintainable component structure for authentication, event discovery, search and filters, booking, booking history, and administrator event management. Preserve a consistent visual system and avoid unnecessary libraries."
+    },
+    {
+      "id": 19,
+      "phase": "Frontend Development",
+      "title": "Implement Registration and Login UI",
+      "prompt": "Implement responsive registration and login screens connected to the FastAPI authentication endpoints. Handle loading states, validation errors, successful authentication, JWT storage, user information, and navigation after login. Keep token handling consistent across the application and never expose credentials in the interface or logs."
+    },
+    {
+      "id": 20,
+      "phase": "Frontend Development",
+      "title": "Implement Event Discovery and Filtering UI",
+      "prompt": "Implement the event discovery dashboard in React. Display upcoming events and provide working search and filters for event name, venue, category, date range, and price range. Include clear-filter behavior, result counts, loading states, empty states, and API error handling. Ensure the interface is responsive and accessible."
+    },
+    {
+      "id": 21,
+      "phase": "Frontend Development",
+      "title": "Implement the Booking Experience",
+      "prompt": "Implement the event booking interaction in React. Allow authenticated users to select a valid ticket quantity and submit a booking to the backend. Prevent booking for sold-out or past events, enforce the available-seat limit in the interface, show clear success or error feedback, and refresh relevant event and booking data after a successful booking."
+    },
+    {
+      "id": 22,
+      "phase": "Frontend Development",
+      "title": "Implement My Bookings and Cancellation UI",
+      "prompt": "Implement the My Bookings page using the authenticated user's booking-history endpoint. Display event details, ticket quantity, total price, booking date, and booking status. Show the cancellation action only when the booking is confirmed and still cancellable under the assessment rules. Handle authentication errors and refresh the page data after cancellation."
+    },
+    {
+      "id": 23,
+      "phase": "Frontend Development",
+      "title": "Implement the Administrator Dashboard",
+      "prompt": "Implement an administrator dashboard in React for creating, editing, and deleting events and adding seats. Connect each action to the corresponding protected FastAPI endpoint, handle validation and authorization errors, and refresh the displayed event data after successful operations. Do not expose administrator controls to ordinary users."
+    },
+    {
+      "id": 24,
+      "phase": "Quality Assurance",
+      "title": "Perform End-to-End Assessment Verification",
+      "prompt": "Create a manual end-to-end verification checklist that maps every assessment requirement to a reproducible test. Cover registration, login, role permissions, event creation and editing, deletion, adding seats, event search and filters, booking, booking history, and cancellation. Include expected outcomes and identify any requirement that remains unverified."
+    },
+    {
+      "id": 25,
+      "phase": "Submission",
+      "title": "Prepare Documentation and Final Submission",
+      "prompt": "Review the completed Event Ticket Booking project for assessment readiness. Prepare a README with the project overview, technology stack, setup instructions, environment configuration, API summary, test commands and actual test results, screenshots, and a clearly identified AI usage section. Verify the repository structure and submission checklist. Do not claim that screenshots, tests, deployment, or deliverables exist unless they have been verified."
+    },
+    {
+      "id": 26,
+      "phase": "Project Planning",
+      "title": "Convert Requirements into an Implementation Checklist",
+      "prompt": "Convert the assessment requirements into a prioritized implementation checklist. For every requirement, identify the backend component, frontend component, database impact, and test needed to verify it. Mark dependencies between tasks and keep the scope limited to the assessment."
+    },
+    {
+      "id": 27,
+      "phase": "Project Planning",
+      "title": "Identify Acceptance Criteria",
+      "prompt": "Write clear acceptance criteria for each major feature of the Evently application. Use observable outcomes that can be checked through the API, browser, database, or automated tests. Avoid vague statements such as 'works correctly'."
+    },
+    {
+      "id": 28,
+      "phase": "Project Setup",
+      "title": "Initialize Git Repository",
+      "prompt": "Guide me through initializing a Git repository for the Evently project on Windows PowerShell. Explain the purpose of the .gitignore file and ensure virtual environments, dependency folders, local databases, secrets, and generated build files are excluded where appropriate."
+    },
+    {
+      "id": 29,
+      "phase": "Project Setup",
+      "title": "Configure Environment Variables",
+      "prompt": "Show how to manage application configuration and sensitive values using environment variables. Explain how to provide a safe development configuration, keep secrets out of source control, and document required variables without publishing their actual values."
+    },
+    {
+      "id": 30,
+      "phase": "Project Setup",
+      "title": "Create a Consistent API Response Strategy",
+      "prompt": "Review the API response patterns and recommend consistent status codes and response structures for successful requests, validation failures, authentication failures, authorization failures, and missing resources. Apply the strategy without breaking existing frontend integration."
+    },
+    {
+      "id": 31,
+      "phase": "Database Design",
+      "title": "Review Database Relationships",
+      "prompt": "Review the relationships between users, events, and bookings. Explain how foreign keys and ORM relationships should be configured, and identify deletion or update cases that could leave inconsistent records."
+    },
+    {
+      "id": 32,
+      "phase": "Database Design",
+      "title": "Add Database Constraints and Defaults",
+      "prompt": "Review the database schema for constraints and defaults that should be enforced at database level as well as application level. Focus on unique event codes, valid booking quantities, booking status, and referential integrity."
+    },
+    {
+      "id": 33,
+      "phase": "Backend Development",
+      "title": "Create Pydantic Request Schemas",
+      "prompt": "Create Pydantic schemas for registration, login, event creation, event updates, booking requests, seat additions, and response objects. Validate field types and boundaries, and ensure sensitive fields are never included in public responses."
+    },
+    {
+      "id": 34,
+      "phase": "Backend Development",
+      "title": "Create Reusable Error Handling",
+      "prompt": "Review error handling across the FastAPI application. Use appropriate HTTP exceptions and consistent messages for expected failures. Avoid leaking stack traces, database details, password information, or secret configuration."
+    },
+    {
+      "id": 35,
+      "phase": "Backend Development",
+      "title": "Validate Email and Password Inputs",
+      "prompt": "Review registration and login input validation. Enforce a valid email format and reasonable password requirements, handle duplicate accounts, and return safe validation messages without revealing whether sensitive credentials are correct."
+    },
+    {
+      "id": 36,
+      "phase": "Backend Development",
+      "title": "Verify Password Hashing",
+      "prompt": "Inspect the password hashing and verification implementation. Confirm that passwords are never stored or returned in plain text, that a suitable password-hashing algorithm is used, and that login verifies hashes safely."
+    },
+    {
+      "id": 37,
+      "phase": "Backend Development",
+      "title": "Review JWT Configuration",
+      "prompt": "Review JWT creation and validation. Confirm that the signing key is loaded from configuration, the algorithm is explicitly configured, expiration is enforced, and invalid or expired tokens produce the correct authentication response."
+    },
+    {
+      "id": 38,
+      "phase": "Backend Development",
+      "title": "Implement an Administrator Creation Workflow",
+      "prompt": "Provide a safe development workflow for creating an initial administrator account. Prevent accidental public administrator registration, avoid hard-coded production credentials, and explain how to configure or reset an administrator account securely."
+    },
+    {
+      "id": 39,
+      "phase": "Backend Development",
+      "title": "Protect Administrator Routes",
+      "prompt": "Audit every event-management endpoint and verify that administrator authorization is enforced on the server. Do not rely only on hiding administrator controls in React. Add tests for ordinary users attempting each protected operation."
+    },
+    {
+      "id": 40,
+      "phase": "Backend Development",
+      "title": "Validate Event Dates and Prices",
+      "prompt": "Review event input validation for date, ticket price, and seat count. Reject invalid values consistently, define how past events are treated, and ensure the API response makes validation failures understandable to the client."
+    },
+    {
+      "id": 41,
+      "phase": "Backend Development",
+      "title": "Handle Event Updates Safely",
+      "prompt": "Review event update behavior, including partial versus full updates, missing fields, duplicate event codes, and invalid values. Ensure updates do not unintentionally overwrite fields that were not supplied."
+    },
+    {
+      "id": 42,
+      "phase": "Backend Development",
+      "title": "Handle Event Deletion Safely",
+      "prompt": "Review event deletion behavior when bookings already exist. Recommend a data-integrity approach that matches the assessment requirements, explain the trade-offs, and do not silently delete booking history."
+    },
+    {
+      "id": 43,
+      "phase": "Backend Development",
+      "title": "Verify Event Search Combinations",
+      "prompt": "Test combinations of event search filters, including name, venue, category, date range, minimum price, and maximum price. Define behavior for empty filters and invalid ranges, and ensure multiple filters are applied together."
+    },
+    {
+      "id": 44,
+      "phase": "Backend Development",
+      "title": "Prevent Invalid Seat Additions",
+      "prompt": "Review the add-seats operation. Require a valid positive integer, reject invalid values, restrict the operation to administrators, and confirm that the event's available seat count changes only after a successful request."
+    },
+    {
+      "id": 45,
+      "phase": "Backend Development",
+      "title": "Review Booking Price Calculations",
+      "prompt": "Verify that booking totals are calculated using the event ticket price at the time of booking. Store the total on the booking record so later event price changes do not alter historical booking totals."
+    },
+    {
+      "id": 46,
+      "phase": "Backend Development",
+      "title": "Review Booking Transaction Safety",
+      "prompt": "Inspect booking creation and cancellation for database transaction safety. Ensure event seat changes and booking status changes are committed together or rolled back together when an operation fails."
+    },
+    {
+      "id": 47,
+      "phase": "Backend Development",
+      "title": "Consider Concurrent Booking Requests",
+      "prompt": "Assess whether two users booking the remaining seats at the same time could oversell an event. Explain the database-level or transaction-based protections appropriate for this project and provide tests where practical."
+    },
+    {
+      "id": 48,
+      "phase": "Backend Development",
+      "title": "Review Booking Cancellation Rules",
+      "prompt": "Create a focused checklist for cancellation eligibility: booking ownership, confirmed status, event start time, and seat restoration. Verify all rules on the backend even if the frontend hides the cancellation button."
+    },
+    {
+      "id": 49,
+      "phase": "Backend Development",
+      "title": "Document API Routes",
+      "prompt": "Create an API route reference for the implemented FastAPI endpoints. For each route, include method, path, authentication requirement, role requirement, request fields, successful response, and important error cases. Match the actual implementation."
+    },
+    {
+      "id": 50,
+      "phase": "Backend Testing",
+      "title": "Test Registration and Login Failure Cases",
+      "prompt": "Add tests for duplicate email registration, invalid email, incorrect password, missing credentials, malformed requests, and successful authentication. Verify response codes and ensure no password data is returned."
+    },
+    {
+      "id": 51,
+      "phase": "Backend Testing",
+      "title": "Test JWT and Authorization Scenarios",
+      "prompt": "Add tests for missing bearer tokens, malformed tokens, expired tokens, valid user tokens, and administrator tokens. Verify that protected routes reject unauthorized access consistently."
+    },
+    {
+      "id": 52,
+      "phase": "Backend Testing",
+      "title": "Test Event CRUD Operations",
+      "prompt": "Add tests for creating, retrieving, updating, and deleting events. Include duplicate event codes, missing event IDs, invalid dates, invalid prices, and attempts by non-administrators."
+    },
+    {
+      "id": 53,
+      "phase": "Backend Testing",
+      "title": "Test Search and Filter Boundaries",
+      "prompt": "Add tests for each event search filter and combinations of filters. Include date boundaries, price boundaries, case-insensitive name matching if supported, empty results, and invalid minimum/maximum price ranges."
+    },
+    {
+      "id": 54,
+      "phase": "Backend Testing",
+      "title": "Test Booking Quantity Boundaries",
+      "prompt": "Add booking tests for zero tickets, negative tickets, non-integer quantities, one ticket, exactly the remaining seat count, and more tickets than are available. Confirm invalid requests leave database state unchanged."
+    },
+    {
+      "id": 55,
+      "phase": "Backend Testing",
+      "title": "Test Booking Ownership and History",
+      "prompt": "Add tests proving that users can view only their own bookings and cannot cancel another user's booking. Verify that booking history contains the expected event and price snapshot information."
+    },
+    {
+      "id": 56,
+      "phase": "Backend Testing",
+      "title": "Test Cancellation and Seat Restoration",
+      "prompt": "Add tests for successful cancellation, repeated cancellation, cancellation after the event starts, cancellation by another user, and exact seat restoration. Verify both booking status and event seat count after each case."
+    },
+    {
+      "id": 57,
+      "phase": "Backend Testing",
+      "title": "Run the Complete Test Suite",
+      "prompt": "Explain how to activate the project's virtual environment on Windows and run the complete pytest suite. Help diagnose failures from their full error output, distinguish test failures from warnings, and report only the results actually produced."
+    },
+    {
+      "id": 58,
+      "phase": "Frontend Development",
+      "title": "Establish Shared Frontend API Utilities",
+      "prompt": "Review the React API request code and create a consistent approach for the API base URL, bearer-token headers, JSON requests, and error handling. Avoid duplicating fragile authentication logic across components."
+    },
+    {
+      "id": 59,
+      "phase": "Frontend Development",
+      "title": "Manage Authentication State",
+      "prompt": "Review how the React application stores and reads the access token and user information. Ensure login, logout, page refresh, and expired-token behavior are consistent, and prevent stale authentication state from being displayed."
+    },
+    {
+      "id": 60,
+      "phase": "Frontend Development",
+      "title": "Implement Route and Navigation Rules",
+      "prompt": "Review application navigation for logged-out users, authenticated users, and administrators. Ensure users can reach event discovery and booking history as intended, while administrator pages remain protected by server-side authorization."
+    },
+    {
+      "id": 61,
+      "phase": "Frontend Development",
+      "title": "Improve Event Cards and Empty States",
+      "prompt": "Review event cards and dashboard states for useful event information, readable dates and prices, sold-out indicators, loading feedback, and empty search results. Preserve the existing Evently visual design and responsive behavior."
+    },
+    {
+      "id": 62,
+      "phase": "Frontend Development",
+      "title": "Validate Booking Form Inputs",
+      "prompt": "Review the booking dialog and ticket quantity control. Prevent zero, negative, fractional, or excessive quantities, display the available-seat limit, and show clear feedback when the server rejects a booking."
+    },
+    {
+      "id": 63,
+      "phase": "Frontend Development",
+      "title": "Handle API Loading and Error States",
+      "prompt": "Audit the React screens for loading, success, empty, and error states. Ensure failed requests do not leave stale or misleading data on screen and provide a practical retry action where appropriate."
+    },
+    {
+      "id": 64,
+      "phase": "Frontend Development",
+      "title": "Verify Responsive Layout and Accessibility",
+      "prompt": "Review the Evently interface at mobile, tablet, and desktop widths. Check semantic HTML, keyboard navigation, visible focus states, form labels, button names, color contrast, and readable error messages."
+    },
+    {
+      "id": 65,
+      "phase": "Frontend Development",
+      "title": "Verify My Bookings Data Refresh",
+      "prompt": "Review the My Bookings page after login, page refresh, booking creation, and cancellation. Ensure the page fetches the current user's records with the correct bearer token and refreshes booking and event information after changes."
+    },
+    {
+      "id": 66,
+      "phase": "Quality Assurance",
+      "title": "Perform a Security Review",
+      "prompt": "Conduct a focused security review of authentication, authorization, password handling, JWT configuration, input validation, CORS, and secret management. List concrete risks and fixes relevant to this assessment application."
+    },
+    {
+      "id": 67,
+      "phase": "Quality Assurance",
+      "title": "Review Code Quality and Maintainability",
+      "prompt": "Review the backend and frontend for duplicated logic, unclear names, oversized components, unused imports, inconsistent formatting, and unnecessary dependencies. Recommend small refactors that preserve behavior and assessment scope."
+    }
+  ]
+}

@@ -6,3 +6,5 @@ __pycache__/
 *.db
 # Local password reset utility
 app/reset_password.py
+
+screenshots/desktop.ini

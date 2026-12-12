@@ -18,28 +18,71 @@ function MyBookings() {
     try {
       const token = localStorage.getItem('token')
 
-      const [bookingResponse, eventResponse] = await Promise.all([
-        fetch(`${API}/api/bookings/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }),
-        fetch(`${API}/api/events/`),
-      ])
+      if (!token) {
+        throw new Error('Please log in to view your bookings.')
+      }
 
-      const bookingData = await bookingResponse.json()
-      const eventData = await eventResponse.json()
+      const bookingResponse = await fetch(`${API}/api/bookings/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const bookingData = await bookingResponse.json().catch(() => ({}))
+
+      if (bookingResponse.status === 401) {
+        throw new Error('Your session has expired. Please log in again.')
+      }
 
       if (!bookingResponse.ok) {
-        throw new Error(bookingData.detail || 'Unable to load bookings')
+        throw new Error(
+          bookingData.detail || 'Unable to load your bookings.'
+        )
       }
 
-      if (!eventResponse.ok) {
-        throw new Error('Unable to load event details')
+      const bookingList = Array.isArray(bookingData) ? bookingData : []
+      setBookings(bookingList)
+
+      // Load upcoming events first.
+      const eventResponse = await fetch(`${API}/api/events/`)
+      let eventList = []
+
+      if (eventResponse.ok) {
+        const eventData = await eventResponse.json()
+        eventList = Array.isArray(eventData) ? eventData : []
       }
 
-      setBookings(bookingData)
-      setEvents(eventData)
+      // Also load individual event details for bookings whose events
+      // are no longer included in the upcoming-events list.
+      const missingEventIds = [
+        ...new Set(
+          bookingList
+            .map((booking) => booking.event_id)
+            .filter(
+              (eventId) =>
+                !eventList.some((event) => event.id === eventId)
+            )
+        ),
+      ]
+
+      const missingEvents = await Promise.all(
+        missingEventIds.map(async (eventId) => {
+          try {
+            const response = await fetch(`${API}/api/events/${eventId}`)
+
+            if (!response.ok) return null
+
+            return await response.json()
+          } catch {
+            return null
+          }
+        })
+      )
+
+      setEvents([
+        ...eventList,
+        ...missingEvents.filter(Boolean),
+      ])
     } catch (err) {
       setError(err.message)
     } finally {
@@ -65,31 +108,29 @@ function MyBookings() {
     try {
       const token = localStorage.getItem('token')
 
+      if (!token) {
+        throw new Error('Please log in again to cancel your booking.')
+      }
+
       const response = await fetch(
-        `${API}/api/bookings/${bookingId}`,
+        `${API}/api/bookings/${bookingId}/cancel`,
         {
-          method: 'DELETE',
+          method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       )
 
-      let data = {}
+      const data = await response.json().catch(() => ({}))
 
-      const responseText = await response.text()
-
-      if (responseText) {
-        try {
-          data = JSON.parse(responseText)
-        } catch {
-          data = {}
-        }
+      if (response.status === 401) {
+        throw new Error('Your session has expired. Please log in again.')
       }
 
       if (!response.ok) {
         throw new Error(
-          data.detail || 'Unable to cancel booking'
+          data.detail || 'Unable to cancel this booking.'
         )
       }
 
@@ -107,8 +148,37 @@ function MyBookings() {
     return events.find((event) => event.id === eventId)
   }
 
+  function canCancelBooking(event, booking) {
+    if (!event?.date || booking.status?.toLowerCase() !== 'confirmed') {
+      return false
+    }
+
+    const eventDate = new Date(event.date)
+
+    return (
+      !Number.isNaN(eventDate.getTime()) &&
+      eventDate.getTime() > Date.now()
+    )
+  }
+
   function exploreEvents() {
     window.dispatchEvent(new Event('explore-events'))
+  }
+
+  function formatEventDate(date) {
+    if (!date) return 'Date unavailable'
+
+    const parsedDate = new Date(date)
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return 'Date unavailable'
+    }
+
+    return parsedDate.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })
   }
 
   return (
@@ -134,6 +204,7 @@ function MyBookings() {
             <p className="text-xs text-[#8973ad]">
               TOTAL BOOKINGS
             </p>
+
             <p className="mt-1 text-2xl font-semibold text-[#66547e]">
               {bookings.length}
             </p>
@@ -154,10 +225,11 @@ function MyBookings() {
 
         {error && (
           <div className="mt-10 rounded-2xl bg-rose-50 p-6 text-rose-600">
-            {error}
+            <p>{error}</p>
+
             <button
               onClick={fetchBookings}
-              className="ml-3 underline"
+              className="mt-3 underline"
             >
               Retry
             </button>
@@ -189,8 +261,11 @@ function MyBookings() {
           <div className="mt-12 space-y-6">
             {bookings.map((booking) => {
               const event = getEvent(booking.event_id)
+
               const isCancelled =
                 booking.status?.toLowerCase() === 'cancelled'
+
+              const canCancel = canCancelBooking(event, booking)
 
               return (
                 <article
@@ -219,26 +294,26 @@ function MyBookings() {
                           BOOKING #{booking.id}
                         </p>
 
-                        <span className={`rounded-full px-4 py-2 text-xs font-semibold capitalize ${
-                          isCancelled
-                            ? 'bg-rose-50 text-rose-600'
-                            : 'bg-[#e9f3e9] text-[#527d55]'
-                        }`}>
+                        <span
+                          className={`rounded-full px-4 py-2 text-xs font-semibold capitalize ${
+                            isCancelled
+                              ? 'bg-rose-50 text-rose-600'
+                              : 'bg-[#e9f3e9] text-[#527d55]'
+                          }`}
+                        >
                           {booking.status || 'Confirmed'}
                         </span>
                       </div>
 
                       <h2 className="mt-4 font-serif text-3xl text-[#302b35]">
-                        {event ? event.name : `Event #${booking.event_id}`}
+                        {event
+                          ? event.name
+                          : `Event #${booking.event_id}`}
                       </h2>
 
                       <p className="mt-3 text-sm text-stone-500">
                         {event
-                          ? `${event.venue} · ${new Date(event.date).toLocaleDateString('en-IN', {
-                              day: '2-digit',
-                              month: 'long',
-                              year: 'numeric',
-                            })}`
+                          ? `${event.venue} · ${formatEventDate(event.date)}`
                           : 'Event details unavailable'}
                       </p>
 
@@ -247,6 +322,7 @@ function MyBookings() {
                           <p className="text-xs text-stone-400">
                             Tickets
                           </p>
+
                           <p className="mt-2 font-semibold">
                             {booking.tickets}
                           </p>
@@ -256,8 +332,9 @@ function MyBookings() {
                           <p className="text-xs text-stone-400">
                             Total amount
                           </p>
+
                           <p className="mt-2 font-semibold">
-                            ₹{booking.total_price}
+                            ₹{Number(booking.total_price).toLocaleString('en-IN')}
                           </p>
                         </div>
 
@@ -265,15 +342,18 @@ function MyBookings() {
                           <p className="text-xs text-stone-400">
                             Booking date
                           </p>
+
                           <p className="mt-2 text-sm font-semibold">
                             {booking.booking_time
-                              ? new Date(booking.booking_time).toLocaleDateString('en-IN')
+                              ? new Date(
+                                  booking.booking_time
+                                ).toLocaleDateString('en-IN')
                               : 'N/A'}
                           </p>
                         </div>
                       </div>
 
-                      {!isCancelled && (
+                      {!isCancelled && canCancel && (
                         <div className="mt-7 border-t border-stone-100 pt-6">
                           <button
                             onClick={() => cancelBooking(booking.id)}
@@ -285,6 +365,12 @@ function MyBookings() {
                               : 'Cancel Booking'}
                           </button>
                         </div>
+                      )}
+
+                      {!isCancelled && event && !canCancel && (
+                        <p className="mt-7 border-t border-stone-100 pt-6 text-sm text-stone-400">
+                          Cancellation is no longer available for this event.
+                        </p>
                       )}
                     </div>
                   </div>
