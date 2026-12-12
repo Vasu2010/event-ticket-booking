@@ -1,6 +1,6 @@
 
 from fastapi import Depends, HTTPException
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from jose import jwt, JWTError
 
@@ -9,11 +9,12 @@ from app.models import User
 from app.security import SECRET_KEY, ALGORITHM
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+bearer_scheme = HTTPBearer()
 
 
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
     finally:
@@ -21,9 +22,11 @@ def get_db():
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db)
 ):
+    token = credentials.credentials
+
     try:
         payload = jwt.decode(
             token,
@@ -39,14 +42,16 @@ def get_current_user(
                 detail="Invalid authentication credentials"
             )
 
-    except JWTError:
+        user_id = int(user_id)
+
+    except (JWTError, ValueError):
         raise HTTPException(
             status_code=401,
             detail="Invalid authentication credentials"
         )
 
     user = db.query(User).filter(
-        User.id == int(user_id)
+        User.id == user_id
     ).first()
 
     if user is None:
@@ -56,3 +61,15 @@ def get_current_user(
         )
 
     return user
+
+
+def get_admin_user(
+    current_user: User = Depends(get_current_user)
+):
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Admin access required"
+        )
+
+    return current_user

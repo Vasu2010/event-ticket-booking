@@ -8,14 +8,27 @@ from app.schemas import UserRegister, UserResponse, UserLogin
 from app.security import create_access_token
 from app.dependencies import get_db
 
-router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+router = APIRouter(
+    prefix="/api/auth",
+    tags=["Authentication"]
+)
+
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto"
+)
 
 
-@router.post("/register", response_model=UserResponse, status_code=201)
-def register_user(user: UserRegister, db: Session = Depends(get_db)):
-
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=201
+)
+def register_user(
+    user: UserRegister,
+    db: Session = Depends(get_db)
+):
     existing_user = db.query(User).filter(
         User.email == user.email
     ).first()
@@ -42,8 +55,10 @@ def register_user(user: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
-def login_user(user: UserLogin, db: Session = Depends(get_db)):
-
+def login_user(
+    user: UserLogin,
+    db: Session = Depends(get_db)
+):
     existing_user = db.query(User).filter(
         User.email == user.email
     ).first()
@@ -54,17 +69,30 @@ def login_user(user: UserLogin, db: Session = Depends(get_db)):
             detail="Invalid email or password"
         )
 
-    if not pwd_context.verify(user.password, existing_user.password):
+    if not pwd_context.verify(
+        user.password,
+        existing_user.password
+    ):
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password"
         )
 
-    access_token = create_access_token(
-        {"sub": str(existing_user.id)}
-    )
+    access_token = create_access_token({
+        "sub": str(existing_user.id)
+    })
 
     return {
         "access_token": access_token,
-        "token_type": "bearer"
+        "token_type": "bearer",
+        "user": {
+            "id": existing_user.id,
+            "name": existing_user.name,
+            "email": existing_user.email,
+            "role": existing_user.role
+        }
     }
+
+
+
+
